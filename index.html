@@ -898,7 +898,7 @@ body.on-ai #aiFab{display:none}
 
   <!-- ★ ‌ -->
   <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:22px 0 6px;border-top:1px dashed var(--border);margin-top:20px">
-    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#a7d4c8cad289d4d49093e7c0cac6cecb89c4c8ca" style="color:inherit"><span class="__cf_email__" data-cfemail="75061a18005b06064241351218141c195b161a18">[email&#160;protected]</span></a></b></span>
+    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#d4a7bbb9a1faa7a7e3e094b3b9b5bdb8fab7bbb9" style="color:inherit"><span class="__cf_email__" data-cfemail="e99a86849cc79a9adedda98e84888085c78a8684">[email&#160;protected]</span></a></b></span>
     <span class="fnt" style="font-size:10.5px">·</span>
     <span class="fnt mono" style="font-size:10.5px">SMH v1.EM</span>
   </div>
@@ -1387,7 +1387,7 @@ const LS_DB='smh_db_v1', LS_USER='smh_user', LS_THEME='smh_theme', LS_READ='smh_
 /* ── APP BUILD ID — GitHub update system  ID compare .
     version publish  index.html  version.json 
     buildId  .   users auto-update . */
-const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-47'};
+const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-48'};
 
 /* ──  ── */
 const STATE={
@@ -1868,7 +1868,7 @@ const FEATURE_APP_KEYS=Object.freeze({mvrla:'material',fluke:'fluke'});
 const FEATURE_FALLBACK_ORDER=['dashboard','breakdowns','logs','calendar','tasks','abnormals','fluke','mods','suggestions','ai','plan','notifications','reports','profile'];
 function featureAccessMap(){
   const raw=readConfigValue(FEATURE_ACCESS_KEY,{}),map={};
-  if(raw&&typeof raw==='object'&&!Array.isArray(raw))Object.entries(raw).forEach(([u,v])=>{if(v&&typeof v==='object'&&!Array.isArray(v))map[String(u).toLowerCase()]=v;});
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw))Object.entries(raw).forEach(([u,v])=>{if(v&&typeof v==='object'&&!Array.isArray(v))map[String(u).trim().toLowerCase()]=v;});
   return map;
 }
 function featureRoleAllowed(key,user=STATE.user){
@@ -1913,7 +1913,7 @@ function applyDashboardFeatureVisibility(){
     breakdowns:['#kpiRow','#lineTimeTbl','#chTrend','#mttrCard','#freqCard','#chLines','#assemblyHealthCard','#dashRecent'],
     logs:['#dashLogs'],tasks:['#dashTasks'],plan:['#dashPlan'],notifications:['#dashNotif'],abnormals:['#dashAbn']
   };
-  const setHidden=(sel,hidden)=>{const el=document.querySelector(sel);if(!el)return;const target=sel==='#kpiRow'?el:(el.closest('section')||el);target.hidden=hidden;if(hidden)target.style.setProperty('display','none','important');else target.style.removeProperty('display');};
+  const setHidden=(sel,hidden)=>{const el=document.querySelector(sel);if(!el)return;const card=el.closest('section'),target=(!card||card.classList.contains('view'))?el:card;target.hidden=hidden;if(hidden)target.style.setProperty('display','none','important');else target.style.removeProperty('display');};
   Object.entries(moduleGroups).forEach(([key,selectors])=>selectors.forEach(sel=>setHidden(sel,!dashboardAccessAllowed(key))));
 
   const dashGroups={
@@ -4155,7 +4155,7 @@ function renderFeatureAccess(){
 async function saveFeatureAccessMap(map){
   if(STATE.user?.role!=='admin')throw new Error('Admin only');
   const clean={};
-  Object.entries(map||{}).forEach(([u,rec])=>{if(!rec||typeof rec!=='object'||Array.isArray(rec))return;const out={};Object.keys(ALL_FEATURE_DEFS).forEach(k=>{if(typeof rec[k]==='boolean')out[k]=rec[k];});if(Object.keys(out).length)clean[String(u).toLowerCase()]=out;});
+  Object.entries(map||{}).forEach(([u,rec])=>{if(!rec||typeof rec!=='object'||Array.isArray(rec))return;const out={};Object.keys(ALL_FEATURE_DEFS).forEach(k=>{if(typeof rec[k]==='boolean')out[k]=rec[k];});if(Object.keys(out).length)clean[String(u).trim().toLowerCase()]=out;});
   const value=JSON.stringify(clean),arr=STATE.db.config||(STATE.db.config=[]),ex=arr.find(c=>c.key===FEATURE_ACCESS_KEY);
   const r=ex?await updRec('config',ex.id,{value}):await addRec('config',{key:FEATURE_ACCESS_KEY,value});
   if(!r?.ok)throw new Error(r?.error||'Could not save feature access');
@@ -4803,5 +4803,5 @@ function uploadToDrive(req) {
 
 /* APPS_SCRIPT_CODE   */
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a674f17c3ab10d93',t:'MTc5NjgyOTA5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a674f17c3ab10d93',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67507432c3d9a16',t:'MTc5NjgyOTk4OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67507432c3d9a16',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

@@ -887,7 +887,7 @@ body.on-ai #aiFab{display:none}
 
   <!-- ★ ‌ -->
   <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:22px 0 6px;border-top:1px dashed var(--border);margin-top:20px">
-    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#8cffe3e1f9a2ffffbbb8ccebe1ede5e0a2efe3e1" style="color:inherit"><span class="__cf_email__" data-cfemail="a9dac6c4dc87dada9e9de9cec4c8c0c587cac6c4">[email&#160;protected]</span></a></b></span>
+    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#70031f1d055e0303474430171d11191c5e131f1d" style="color:inherit"><span class="__cf_email__" data-cfemail="5625393b23782525616216313b373f3a7835393b">[email&#160;protected]</span></a></b></span>
     <span class="fnt" style="font-size:10.5px">·</span>
     <span class="fnt mono" style="font-size:10.5px">SMH v1.EM</span>
   </div>
@@ -1339,7 +1339,7 @@ const LS_DB='smh_db_v1', LS_USER='smh_user', LS_THEME='smh_theme', LS_READ='smh_
 /* ── APP BUILD ID — GitHub update system  ID compare .
     version publish  index.html  version.json 
     buildId  .   users auto-update . */
-const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-36'};
+const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-39'};
 
 /* ──  ── */
 const STATE={
@@ -3652,6 +3652,73 @@ ROUTES.notifications={title:'Notifications',render(){
 ROUTES.reports={title:'Reports',render(){
   const sel=$('#repLine');if(sel&&!sel.dataset.f){sel.innerHTML='<option value="">All Lines</option>'+CONFIG.LINES.map(l=>`<option>${l}</option>`).join('');sel.dataset.f=1;}
   genReport();}};
+/* Employee Performance is team-wise: each breakdown has a maximum of two
+   attendees (tech + tech2). Department filters hide other-department people. */
+function reportNameKey(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function reportPersonFromRef(ref,record,refType=''){
+  const raw=String(ref||'').trim();if(!raw)return null;
+  const users=STATE.db.users||[],norm=v=>String(v||'').trim().toLowerCase(),key=reportNameKey(raw);
+  let user=users.find(u=>[u.name,u.username,u.employeeId].some(v=>norm(v)===norm(raw)));
+  /* Older breakdown rows contain spelling/initials such as
+     "Dhanasekhar Reddy. P" while the Users row is "Dhanasekhar".
+     The stored primary username is the safest canonical link. */
+  if(!user&&refType==='tech'&&record?.techUser)user=users.find(u=>norm(u.username)===norm(record.techUser));
+  /* Conservative alias match for legacy second-employee names such as
+     "Dilipkumar" -> "Thoti Dilipkumar" or "Mahesh" -> "Kottu Mahesh".
+     It is accepted only when one employee matches a distinctive token. */
+  if(!user&&key){
+    const tokens=key.split(' ').filter(t=>t.length>=4);
+    const matches=users.filter(u=>{const uk=reportNameKey(u.name),ut=uk.split(' ').filter(Boolean);return tokens.some(t=>ut.includes(t));});
+    if(matches.length===1)user=matches[0];
+  }
+  return {name:reportEmployeeName(user||{name:raw}),username:user?.username||'',department:user?userDepartment(user):recordDepartment(record)};
+}
+function reportTeamPeople(record,department=''){
+  const seen=new Set();
+  return [reportPersonFromRef(record?.tech,record,'tech'),reportPersonFromRef(record?.tech2,record,'tech2')].filter(p=>{
+    if(!p)return false;
+    if(department&&p.department!==department)return false;
+    const key=(p.username||p.name).trim().toLowerCase();if(seen.has(key))return false;
+    seen.add(key);return true;
+  }).slice(0,2);
+}
+function reportTeamRows(records,department=''){
+  const map=new Map();
+  (records||[]).forEach(record=>{
+    const people=reportTeamPeople(record,department),names=people.map(p=>p.name);
+    const key=[...names].sort((a,b)=>a.localeCompare(b)).join(' + ')||'Unassigned';
+    let team=map.get(key);
+    if(!team){team={name:names.join(' + ')||'Unassigned',members:names.length?names:['Unassigned'],departments:[],n:0,min:0};map.set(key,team);}
+    people.forEach(p=>{if(!team.departments.includes(p.department))team.departments.push(p.department);});
+    if(!team.departments.length)team.departments.push(recordDepartment(record));
+    team.n++;team.min+=+record.minutes||0;
+  });
+  const total=[...map.values()].reduce((sum,team)=>sum+team.min,0);
+  return [...map.values()].map(team=>({...team,share:total?team.min/total*100:0})).sort((a,b)=>b.min-a.min||b.n-a.n||a.name.localeCompare(b.name));
+}
+/* Individual report: the first entered employee is the primary person.
+   The optional second employee is shown separately as an assist. */
+function reportPersonRows(records,department=''){
+  const map=new Map();
+  const personKey=p=>(p.username||p.name).trim().toLowerCase();
+  const eligible=p=>p&&(!department||p.department===department);
+  (records||[]).forEach(record=>{
+    const primary=reportPersonFromRef(record?.tech,record,'tech')||{name:'Unassigned',username:'',department:recordDepartment(record)};
+    const secondary=reportPersonFromRef(record?.tech2,record,'tech2');
+    if(eligible(primary)){
+      const key=personKey(primary);let row=map.get(key);
+      if(!row){row={name:primary.name,username:primary.username,department:primary.department,n:0,assists:0,min:0};map.set(key,row);}
+      row.n++;row.min+=+record.minutes||0;
+    }
+    if(eligible(secondary)&&personKey(secondary)!==personKey(primary)){
+      const key=personKey(secondary);let row=map.get(key);
+      if(!row){row={name:secondary.name,username:secondary.username,department:secondary.department,n:0,assists:0,min:0};map.set(key,row);}
+      row.assists++;
+    }
+  });
+  const rows=[...map.values()],total=rows.reduce((sum,row)=>sum+row.n,0);
+  return rows.map(row=>({...row,avg:row.n?Math.round(row.min/row.n):0,share:total?row.n/total*100:0})).sort((a,b)=>b.n-a.n||b.min-a.min||a.name.localeCompare(b.name));
+}
 function genReport(){const type=$('#repType').value,days=+$('#repRange').value,line=$('#repLine').value,department=$('#repDepartment')?.value||'';
   window.__repImageView=null;
   const from=addDays(new Date(),-days);
@@ -3671,12 +3738,15 @@ function genReport(){const type=$('#repType').value,days=+$('#repRange').value,l
     html+=statGrid([[(totalOp/60).toFixed(0)+'h','Total operating hrs'],[(sumMin(bds)/60).toFixed(1)+'h','Lost to breakdowns'],[(100-sumMin(bds)/totalOp*100).toFixed(1)+'%','Availability'],[bds.length,'Failure events']]);
     html+=`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Line</th><th>Failures</th><th class="!text-right">Downtime</th><th class="!text-right">MTBF (hrs)</th><th class="!text-right">MTTR (min)</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="pill plain">${r.line}</span></td><td class="mono">${r.n}</td><td class="mono" style="text-align:right">${r.min}m</td><td class="mono" style="text-align:right;color:var(--info)">${r.mtbf}</td><td class="mono" style="text-align:right;color:var(--accent)">${r.mttr}</td></tr>`).join('')}</tbody></table></div>`;
     window.__repImageView={title:'MTBF / MTTR Analysis',subtitle:`Last ${days} days${line?' · '+line:''}${department?' · '+department:''}`,columns:['Line','Failures','Downtime','MTBF (hrs)','MTTR (min)'],rows:rows.map(r=>[r.line,r.n,r.min+' min',r.mtbf,r.mttr])};}
-  else if(type==='tech'){const techs=STATE.db.users.filter(u=>ROLES.includes(u.role));
-    const rows=techs.map(u=>{const m=bds.filter(b=>b.tech===u.name||b.tech2===u.name||b.techUser===u.username);return{name:reportEmployeeName(u),username:u.username,department:userDepartment(u),line:u.line||'—',n:m.length,min:sumMin(m),mttr:m.length?Math.round(sumMin(m)/m.length):0};}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
-    const chartHeight=Math.max(280,rows.length*38+70);
-    html+=`<div style="height:${chartHeight}px;margin-bottom:14px"><canvas id="repCh"></canvas></div><div class="tbl-wrap"><table class="tbl" style="min-width:720px"><thead><tr><th>Employee</th><th>Department</th><th>Line</th><th>Repairs</th><th class="!text-right">Min handled</th><th class="!text-right">MTTR</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${departmentBadge(r.department)}</td><td class="mut">${esc(r.line)}</td><td class="mono">${r.n}</td><td class="mono" style="text-align:right">${r.min}</td><td class="mono" style="text-align:right;color:var(--accent)">${r.mttr}m</td></tr>`).join('')}</tbody></table></div>`;
-    window.__repImageView={title:'Employee Performance',subtitle:`Last ${days} days${line?' · '+line:''}${department?' · '+department:''}`,columns:['Employee','Department','Line','Repairs','Min handled','MTTR'],rows:rows.map(r=>[r.name,r.department,r.line,r.n,r.min,r.mttr+' min'])};
-    setTimeout(()=>{const cs=chartBase();if($('#repCh'))STATE.charts.rep=mkChart($('#repCh'),{type:'bar',data:{labels:rows.map(r=>r.name),datasets:[{label:'Repairs',data:rows.map(r=>r.n),backgroundColor:cs.info,borderRadius:8,barPercentage:.62}]},options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{displayColors:false}},scales:{x:{beginAtZero:true,grid:{color:cs.grid},ticks:{precision:0,stepSize:1}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}}}});},30);}
+  else if(type==='tech'){
+    const rows=reportPersonRows(bds,department),totalPrimary=rows.reduce((sum,row)=>sum+row.n,0),totalAssists=rows.reduce((sum,row)=>sum+row.assists,0),totalMin=rows.reduce((sum,row)=>sum+row.min,0),chartHeight=Math.max(280,rows.length*38+70);
+    html+=statGrid([[totalPrimary,'Primary breakdowns'],[totalMin,'Primary time (min)'],[rows.length,'Employees'],[totalAssists,'Second-person assists']]);
+    html+=`<div class="mut" style="font-size:11.5px;margin:-4px 0 12px">Individual view · the first entered employee is counted as the primary person; the optional second employee is shown as an assist${department?' · '+esc(department)+' employees only':''}.</div>`;
+    html+=rows.length?`<div style="height:${chartHeight}px;margin-bottom:14px"><canvas id="repCh"></canvas></div>`:`<div class="empty" style="padding:30px"><i data-lucide="users"></i><p>No employee attendance found for the selected filters.</p></div>`;
+    html+=`<div class="tbl-wrap"><table class="tbl" style="min-width:900px"><thead><tr><th>Employee</th><th>Department</th><th>Primary breakdowns</th><th>Second-person assists</th><th class="!text-right">Primary time (min)</th><th class="!text-right">Avg / BD</th><th class="!text-right">% Share</th></tr></thead><tbody>${rows.map(row=>`<tr><td><b>${esc(row.name)}</b></td><td>${departmentBadge(row.department)}</td><td class="mono"><b>${row.n}</b></td><td class="mono">${row.assists}</td><td class="mono" style="text-align:right">${row.min}</td><td class="mono" style="text-align:right">${row.avg}m</td><td class="mono" style="text-align:right;color:var(--accent)">${row.share.toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No employees found.</td></tr>'}</tbody></table></div>`;
+    html+=`<div class="tip" style="margin-top:14px"><b style="color:var(--accent)">Overall primary time: ${totalMin} min</b> · ${totalPrimary} primary breakdowns · ${totalAssists} second-person assists. Each person's graph is based on the first name entered in the breakdown.</div>`;
+    window.__repImageView={title:'Employee Performance — Individual',subtitle:`Last ${days} days${line?' · '+line:''}${department?' · '+department+' employees only':''}`,columns:['Employee','Department','Primary breakdowns','Second-person assists','Primary time (min)','Avg/BD (min)','% Share'],rows:rows.map(row=>[row.name,row.department,row.n,row.assists,row.min,row.avg,row.share.toFixed(1)+'%'])};
+    setTimeout(()=>{const cs=chartBase();if($('#repCh')&&rows.length){const colors=[cs.accent,cs.info,cs.violet,cs.ok,cs.warn,cs.bad];STATE.charts.rep=mkChart($('#repCh'),{type:'bar',data:{labels:rows.map(row=>row.name),datasets:[{label:'Primary breakdowns',data:rows.map(row=>row.n),backgroundColor:rows.map((_,i)=>colors[i%colors.length]),borderRadius:8,barPercentage:.62}]},options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{label:ctx=>` ${ctx.parsed.x} breakdowns · ${rows[ctx.dataIndex].min} min`}}},scales:{x:{beginAtZero:true,grid:{color:cs.grid},title:{display:true,text:'Primary breakdowns'},ticks:{precision:0,stepSize:1}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}}}});}},30);}
   html+=`</div></section>`;$('#repOut').innerHTML=html;icons();
   window.__repRows=bds;}
 function downloadReportImage(){
@@ -4344,5 +4414,5 @@ function uploadToDrive(req) {
 
 /* APPS_SCRIPT_CODE   */
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a670391898b14419',t:'MTc5Njc3OTYwMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a670391898b14419',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67068c89f5917d7',t:'MTc5Njc4MTU1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67068c89f5917d7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

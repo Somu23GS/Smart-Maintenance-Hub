@@ -1,0 +1,6 @@
+{
+  "version": "v1.EM",
+  "buildId": "2026-12-11-v1.EM-53",
+  "released": "2026-12-11",
+  "notes": "Demo-day bug fixes: local demo double-save, offline login message, admin user list crash safety."
+}

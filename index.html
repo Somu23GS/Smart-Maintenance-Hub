@@ -1426,7 +1426,7 @@ const LS_DB='smh_db_v1', LS_USER='smh_user', LS_THEME='smh_theme', LS_READ='smh_
 /* ── APP BUILD ID — GitHub update system  ID compare .
     version publish  index.html  version.json 
     buildId  .   users auto-update . */
-const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-52'};
+const APP_BUILD={version:'v1.EM',buildId:'2026-12-11-v1.EM-53'};
 
 /* ──  ── */
 const STATE={
@@ -1626,7 +1626,10 @@ async function addRec(col,rec){
   ensureStateDb();
   if(!STATE.db[col])STATE.db[col]=[];
   const r=await api('add',{collection:col,record:rec});
-  if(r&&r.ok){STATE.db[col].unshift(r.row||rec);return r;}
+  /* FIX: Local Demo Mode lo localApi() already DB loki insert chestundi —
+     ikkada malli unshift chesthe prathi record RENDU sarlu save ayyedi. */
+  const insertedLocally=!isGASConfigured();
+  if(r&&r.ok){if(!insertedLocally)STATE.db[col].unshift(r.row||rec);return r;}
   /* Backend   collection  → local fallback */
   const unknown=r&&/unknown collection/i.test(String(r.error||''));
   const local={id:rec.id||uid(),...rec};
@@ -1750,7 +1753,7 @@ async function showLogin(){
     if(u?.username){$('#autoLoginName').textContent='@'+u.username+' ('+roleLabel(u.role)+')';$('#autoLoginHint').hidden=false;}
   }catch(e){}
   }else{$('#autoLoginHint').hidden=true;}
-  $('#autoLoginHint').onclick=()=>{$('#loginUser').value=saved?JSON.parse(saved).username:'';doLogin();};
+  $('#autoLoginHint').onclick=()=>{try{const u=JSON.parse(saved||'{}');$('#loginUser').value=u.username||'';}catch(e){$('#loginUser').value='';}if($('#loginUser').value)doLogin();else $('#loginUser').focus();};
   $('#loginUser').focus();
 }
 async function doLogin(){
@@ -1767,6 +1770,10 @@ async function doLogin(){
       localStorage.setItem(LS_USER,JSON.stringify(r.user));msg.className='login-msg ok';msg.textContent='Access granted. Loading hub…';await enterApp(r.user);}
     else if(r.error==='pending'){localStorage.setItem(LS_USER,JSON.stringify(r.user||{username:u}));STATE.user=r.user||{username:u};showPending(r.user||{username:u});}
     else if(r.error==='disabled'){if(String(r.user?.status||'').toLowerCase()==='pending'){r.user=normaliseUser(r.user);localStorage.setItem(LS_USER,JSON.stringify(r.user));STATE.user=r.user;showPending(r.user);}else{msg.className='login-msg err';msg.textContent='Your access is disabled by the administrator.';}}
+    else if(/network|internet|failed to fetch|timeout/i.test(String(r.error||''))){
+      /* FIX: backend reach avvakapothe “Username not found” kakunda correct message */
+      msg.className='login-msg err';msg.textContent='Server not reachable — please check internet and the Apps Script URL, then try again.';
+    }
     else{
       /* username  → register  friendly prompt */
       msg.className='login-msg err';
@@ -4454,7 +4461,7 @@ function renderAdmUsers(){
     const st=String(u.status||'').toLowerCase();
     const isPend=st==='pending';
     return `<tr style="${isPend?'background:var(--warn-soft)':''}">
-  <td><div style="display:flex;align-items:center;gap:10px"><div class="mini-av" style="background:${isPend?'var(--warn-soft)':'var(--panel-3)'};color:${isPend?'var(--warn)':'var(--accent)'}">${u.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div style="min-width:0"><b style="font-size:12.5px">${esc(u.name)}</b><div class="fnt" style="font-size:10.5px">${u.employeeId?`<span class="pill plain" style="font-size:9px;padding:1px 5px;margin-right:4px">${esc(u.employeeId)}</span>`:''}${u.phone?'📱 '+esc(u.phone):esc(u.username)}</div></div></div></td>
+  <td><div style="display:flex;align-items:center;gap:10px"><div class="mini-av" style="background:${isPend?'var(--warn-soft)':'var(--panel-3)'};color:${isPend?'var(--warn)':'var(--accent)'}">${String(u.name||u.username||'?').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()}</div><div style="min-width:0"><b style="font-size:12.5px">${esc(u.name)}</b><div class="fnt" style="font-size:10.5px">${u.employeeId?`<span class="pill plain" style="font-size:9px;padding:1px 5px;margin-right:4px">${esc(u.employeeId)}</span>`:''}${u.phone?'📱 '+esc(u.phone):esc(u.username)}</div></div></div></td>
   <td class="mut" style="font-size:12px">${departmentBadge(userDepartment(u))}<div style="margin-top:5px">${esc(roleLabel(u.role))}</div></td>
   <td class="mut" style="font-size:12px">${u.line||'—'}${u.shift?` / <span class="pill plain" style="font-size:9.5px;padding:2px 6px">${esc(String(u.shift).replace('Shift ',''))}</span>`:''}</td>
   <td><span class="pill ${isPend?'warn':st==='active'?'ok':'bad'}">${isPend?'⏳ pending':esc(u.status||'active')}</span></td>

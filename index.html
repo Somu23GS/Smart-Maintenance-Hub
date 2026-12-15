@@ -807,6 +807,21 @@ body.on-ai #aiFab{display:none}
 @keyframes smhEmber{0%{transform:translate3d(0,0,0) scale(.65);opacity:0}12%{opacity:.45}75%{opacity:.26}100%{transform:translate3d(var(--drift),-105vh,0) scale(.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fire-particles{display:none}}
 @media print{.fire-particles{display:none!important}}
+
+/* తెలుగు: Build 66 — Glass effect తొలగింపు. Solid backgrounds మాత్రమే.
+   --panel, --bg-soft రంగులను పైన Build 65 సెక్షన్‌లో మార్చవచ్చు. */
+@media screen{
+ .card,.sidebar,.topbar,.drawer,.modal,.sov-panel,.tbl-wrap{
+   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+ .card{background:var(--panel);box-shadow:0 8px 22px -17px rgba(0,0,0,.65)}
+ .sidebar,.topbar{background:var(--bg-soft)}
+ [data-view="admin"] .admin-hero,[data-view="admin"] .admin-stat,[data-view="admin"] #adminSeg,[data-view="admin"] .admin-stage .card{
+   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+   background:var(--panel);box-shadow:0 8px 22px -17px rgba(0,0,0,.65);
+ }
+ [data-view="admin"] .admin-hero:before{background:none}
+}
 </style>
 </head>
 <body>
@@ -1094,7 +1109,7 @@ body.on-ai #aiFab{display:none}
 
   <!-- ★ ‌ -->
   <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:22px 0 6px;border-top:1px dashed var(--border);margin-top:20px">
-    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#2655494b53085555111266414b474f4a0845494b" style="color:inherit"><span class="__cf_email__" data-cfemail="93e0fcfee6bde0e0a4a7d3f4fef2faffbdf0fcfe">[email&#160;protected]</span></a></b></span>
+    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#2655494b53085555111266414b474f4a0845494b" style="color:inherit"><span class="__cf_email__" data-cfemail="b5c6dad8c09bc6c68281f5d2d8d4dcd99bd6dad8">[email&#160;protected]</span></a></b></span>
     <span class="fnt" style="font-size:10.5px">·</span>
     <span class="fnt mono" style="font-size:10.5px">SMH v1.EM</span>
   </div>
@@ -1622,7 +1637,7 @@ const LS_DB='smh_db_v1', LS_USER='smh_user', LS_THEME='smh_theme', LS_READ='smh_
 /* ── APP BUILD ID — GitHub update system  ID compare .
     version publish  index.html  version.json 
     buildId  .   users auto-update . */
-const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-65'};
+const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-66'};
 
 /* ──  ── */
 const STATE={
@@ -5457,5 +5472,5 @@ function uploadToDrive(req) {
 
 /* APPS_SCRIPT_CODE   */
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a549205a1b5647',t:'MTc5NzMzNjAwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a549205a1b5647',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a55882da1e179f',t:'MTc5NzMzNjYzMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a55882da1e179f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

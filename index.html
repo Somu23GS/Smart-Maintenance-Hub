@@ -16,7 +16,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0B0F14">
+<meta name="theme-color" content="#293F55">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -715,9 +715,102 @@ body.on-ai #aiFab{display:none}
 .supervisor-trend{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}.supervisor-trend svg{width:100%;display:block}.supervisor-legend{display:flex;gap:10px;flex-wrap:wrap;padding:4px 10px;font-size:10px}.supervisor-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 
 .supervisor-chart-row{width:100%;text-align:left;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--panel-2);color:var(--text);cursor:pointer}.supervisor-chart-row:hover{border-color:var(--info)}
+
+/* ═════════════════ తెలుగు: మొత్తం app GLASS UI (Build 59) ═════════════════
+   ఈ రంగులు మార్చితే Dashboard, Reports, forms, sidebar అన్నింటికీ వర్తిస్తాయి.
+   --glass-surface = card నేపథ్యం; --glass-edge = అంచు; --text / --muted = అక్షరాలు.
+   Blur ఎక్కువ చేయాలంటే backdrop-filterలో 14px మార్చండి. Text స్పష్టత కోసం
+   form inputలు, modalలు మరియు table headerలు ఎక్కువ opaqueగా ఉంచాం.
+   Primary button రంగు పై .btn-primary / --accent వద్ద మార్చవచ్చు. */
+:root{
+  --glass-surface:rgba(20,34,51,.91);
+  --glass-edge:rgba(181,211,239,.22);
+  --text:#f2f6fc;--muted:#c0cfdf;--faint:#a7b9cd;
+  --border:#344c63;--border-strong:#55738e;
+  --panel:#172a3d;--panel-2:#20364b;--panel-3:#29445b;
+  --shadow:0 16px 40px -20px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.08);
+}
+[data-theme="light"]{
+  --glass-surface:rgba(255,255,255,.94);
+  --glass-edge:rgba(80,115,145,.30);
+  --text:#102235;--muted:#3d5267;--faint:#526a80;
+  --border:#aabecf;--border-strong:#7994ab;
+  --panel:#fff;--panel-2:#eef4f8;--panel-3:#e3edf4;
+  --shadow:0 16px 40px -22px rgba(40,78,109,.28),inset 0 1px rgba(255,255,255,.95);
+}
+@media screen{
+ body{background:radial-gradient(ellipse at 18% 2%,rgba(24,123,159,.27),transparent 40%),radial-gradient(ellipse at 90% 72%,rgba(85,73,155,.23),transparent 42%),#0b1523;background-attachment:fixed;color:var(--text)}
+ [data-theme="light"] body{background:radial-gradient(ellipse at 12% 0%,rgba(94,177,204,.25),transparent 42%),radial-gradient(ellipse at 90% 70%,rgba(152,142,210,.20),transparent 42%),#edf4f9;background-attachment:fixed}
+ .card{background:var(--glass-surface);border-color:var(--glass-edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+ .sidebar,.topbar{background:rgba(13,26,40,.94);border-color:var(--glass-edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+ [data-theme="light"] .sidebar,[data-theme="light"] .topbar{background:rgba(247,251,254,.96)}
+ .drawer,.modal,.sov-panel{background:var(--panel);color:var(--text);border-color:var(--glass-edge)}
+ .input,.tb-search,.btn-ghost,.ibtn{border-color:var(--border-strong)}
+ .input{background-color:var(--panel-2);color:var(--text)}
+ .input::placeholder{color:var(--faint);opacity:1}
+ select.input option{background:var(--panel);color:var(--text)}
+ .btn-ghost,.ibtn{background:var(--panel-2);color:var(--text)}
+ .tbl-wrap{background:var(--panel);border-color:var(--glass-edge)}
+ .tbl th{background:var(--panel-2);color:var(--muted)}
+ .card:focus-within{border-color:var(--border-strong)}
+ :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ .login-hero{background:linear-gradient(145deg,rgba(20,66,86,.94),rgba(20,29,53,.96))}
+ .login-panel{background:var(--bg-soft)}
+ [data-theme="light"] .login-hero{background:linear-gradient(145deg,#e5f5fa,#e9eaf7)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card{background:var(--panel)}}
+@media print{body{background:#fff!important;color:#000!important}.card{background:#fff!important;box-shadow:none!important;border-color:#aaa!important;backdrop-filter:none!important}.tbl th{background:#eee!important;color:#111!important}.tbl-wrap{background:#fff!important}}
+
+
+/* ═════ తెలుగు: Build 65 — Bright slate-blue + Cyan UI ═════
+   ఒకే mode. --bg ప్రధాన నేపథ్యం; --panel cards; --accent buttons;
+   --text / --muted అక్షరాల రంగు. Fire particles CSS చివరలో ఉంది.
+   Structure, records, calculations మార్చకుండా రూపం మాత్రమే మార్చాం. */
+[data-theme="dark"]{
+ --bg:#293f55;--bg-soft:#2d455d;--panel:#344c64;--panel-2:#405970;--panel-3:#506a80;
+ --glass-surface:rgba(52,76,100,.97);--glass-edge:rgba(213,229,240,.29);
+ --border:#71889a;--border-strong:#a1b7c6;--text:#f4f7fc;--muted:#e0ebf3;--faint:#d0dfeb;
+ --accent:#36d2ff;--accent-2:#4da9e8;--accent-soft:rgba(54,210,255,.14);
+ --ok:#70e0a4;--ok-soft:rgba(70,190,130,.14);--bad:#ff9ba1;--bad-soft:rgba(240,78,95,.14);
+ --warn:#ffd28a;--warn-soft:rgba(232,163,61,.14);--info:#80ddff;--info-soft:rgba(54,210,255,.14);
+ --violet:#c4b6ff;--violet-soft:rgba(167,139,250,.14);--chart-grid:rgba(225,237,246,.22);
+ --shadow:0 14px 35px -20px rgba(0,0,0,.75),inset 0 1px rgba(255,255,255,.045);
+}
+@media screen{
+ body{background:radial-gradient(ellipse 90% 55% at 18% 0%,rgba(180,215,235,.08),transparent 60%),radial-gradient(ellipse 70% 45% at 85% 105%,rgba(200,220,235,.08),transparent 60%),linear-gradient(#304a63,#293f55 45%,#243b50);background-attachment:fixed;color:var(--text)}
+ .sidebar,.topbar{background:rgba(41,63,85,.98);border-color:var(--glass-edge)}
+ .card{background:var(--glass-surface);border:1px solid var(--glass-edge);border-radius:14px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+ .card-h{gap:12px}.card-t{line-height:1.4}.card-b{line-height:1.55}
+ .page-h h2{letter-spacing:-.025em}.page-h p{color:var(--muted)}
+ .btn-primary,.logo-mark,#aiFab{background:linear-gradient(135deg,#36d2ff,#4da9e8);color:#071d2d;box-shadow:0 6px 20px -10px rgba(54,210,255,.75)}
+ .btn-primary:hover{filter:brightness(1.08)}
+ .btn-ghost,.ibtn,.input{background-color:var(--panel-2);border-color:var(--border-strong);color:var(--text)}
+ .input::placeholder{color:var(--faint);opacity:1}select.input option{background:var(--panel);color:var(--text)}
+ .nav-item.on{color:#77e3ff;background:rgba(180,215,235,.08)}.nav-item.on::before{background:#36d2ff}
+ .tbl-wrap{background:var(--panel);border-color:var(--glass-edge)}.tbl th{background:var(--panel-2);color:var(--muted)}
+ .drawer,.modal,.sov-panel{background:var(--panel);color:var(--text)}
+ .login-hero{background:radial-gradient(ellipse at top left,rgba(54,210,255,.16),transparent 60%),#293f55}.login-panel{background:#304961}
+ .mvrla-frame-bar{background:#304961;border-color:var(--glass-edge)}.mvrla-frame-title svg{color:#36d2ff}
+ [data-view="admin"] .admin-stage{--panel:#344c64;--panel-2:#405970;--panel-3:#506a80;--text:#f4f7fc;--muted:#e0ebf3;--faint:#d0dfeb;--border:#71889a;--border-strong:#a1b7c6;--accent:#36d2ff;--accent-2:#4da9e8;--accent-soft:rgba(54,210,255,.14);background-color:#293f55;background-image:radial-gradient(ellipse at 10% 5%,rgba(54,210,255,.13),transparent 48%),linear-gradient(145deg,#304a63,#273e54);border-color:rgba(213,229,240,.30);animation:none}
+ [data-view="admin"] .admin-hero,[data-view="admin"] .admin-stat,[data-view="admin"] #adminSeg,[data-view="admin"] .admin-stage .card{background:rgba(52,76,100,.97);border-color:rgba(213,229,240,.30);box-shadow:var(--shadow)}
+ [data-view="admin"] .admin-hero h2,[data-view="admin"] .admin-nav-header h2,[data-view="admin"] .admin-stat strong{color:#f4f7fc}
+ [data-view="admin"] .admin-hero h2 span,[data-view="admin"] .admin-eyebrow,[data-view="admin"] .admin-section-kicker{color:#8beaff}
+ [data-view="admin"] .admin-hero p,[data-view="admin"] .admin-nav-header p,[data-view="admin"] .admin-stat-label,[data-view="admin"] .admin-stat small{color:#e0ebf3}
+ [data-view="admin"] .admin-stage .input{background:#405970;color:#f4f7fc;border-color:#a1b7c6}
+ [data-view="admin"] #adminSeg button.on{background:rgba(54,210,255,.23);color:#eafaff}
+ [data-view="admin"] .admin-stage .btn-primary{background:linear-gradient(135deg,#36d2ff,#4da9e8);color:#071d2d}
+ [data-view="admin"] .admin-stage .tbl th{color:#e0ebf3}
+}
+/* తెలుగు: చిన్న fire embers — clickలను అడ్డుకోవు; reduced motionలో ఆగుతాయి. */
+.fire-particles{position:fixed;inset:0;z-index:29;overflow:hidden;pointer-events:none;contain:strict}
+.fire-particles i{position:absolute;bottom:-20px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#ff9a45;box-shadow:0 0 7px #ff6c29;opacity:0;animation:smhEmber var(--d) linear var(--delay) infinite}
+@keyframes smhEmber{0%{transform:translate3d(0,0,0) scale(.65);opacity:0}12%{opacity:.45}75%{opacity:.26}100%{transform:translate3d(var(--drift),-105vh,0) scale(.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fire-particles{display:none}}
+@media print{.fire-particles{display:none!important}}
 </style>
 </head>
 <body>
+<div class="fire-particles" aria-hidden="true"><i style="--x:4%;--s:3px;--d:13s;--delay:-3s;--drift:32px"></i><i style="--x:13%;--s:2px;--d:18s;--delay:-9s;--drift:-25px"></i><i style="--x:23%;--s:3px;--d:16s;--delay:-6s;--drift:19px"></i><i style="--x:34%;--s:2px;--d:20s;--delay:-14s;--drift:-31px"></i><i style="--x:46%;--s:3px;--d:17s;--delay:-10s;--drift:24px"></i><i style="--x:57%;--s:2px;--d:15s;--delay:-4s;--drift:-22px"></i><i style="--x:69%;--s:3px;--d:19s;--delay:-13s;--drift:31px"></i><i style="--x:81%;--s:2px;--d:17s;--delay:-7s;--drift:-28px"></i><i style="--x:92%;--s:3px;--d:21s;--delay:-16s;--drift:20px"></i></div>
 <!-- ══════════════════════════════════════════════════════════════════
        —     .
      Pure CSS   (CDN    ).
@@ -746,9 +839,9 @@ body.on-ai #aiFab{display:none}
     s.style.opacity='0';s.style.visibility='hidden';setTimeout(function(){s.remove()},500);};
   setTimeout(window.__hideSplash,6000);   /* max 6s  */
   /*   theme (light)  splash background   — color flash  */
-  try{var t=localStorage.getItem('smh_theme');var s0=document.getElementById('splash');
-    if(t==='light'&&s0){s0.style.background='#EDF1F5';
-      var nm=s0.querySelector('div[style*="font-weight:700"]');if(nm)nm.style.color='#12202E';}}catch(e){}
+  try{var s0=document.getElementById('splash');
+    if(s0){s0.style.background='#293F55';
+      var nm=s0.querySelector('div[style*="font-weight:700"]');if(nm)nm.style.color='#F4F7FC';}}catch(e){}
 </script>
 
 <!-- ══════════════════════════════════════════════════════════════════
@@ -885,7 +978,6 @@ body.on-ai #aiFab{display:none}
         <div id="sideUserName" style="font:600 12.5px 'Inter';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
         <div id="sideUserRole" style="font:600 8.5px 'JetBrains Mono';color:var(--faint);letter-spacing:.08em">SMH v1.EM</div>
       </div>
-      <button class="ibtn" id="sideThemeBtn" title="Toggle theme" style="width:32px;height:32px"><i data-lucide="moon"></i></button>
       <button class="ibtn" id="sideLogout" title="Sign out — clear this device's user" style="width:32px;height:32px;color:var(--bad)"><i data-lucide="log-out" style="width:15px;height:15px"></i></button>
     </div>
   </aside>
@@ -898,7 +990,6 @@ body.on-ai #aiFab{display:none}
       <div style="flex:1"></div>
       <div class="mono mut" id="clock" style="font-size:12px;font-weight:600;white-space:nowrap"></div>
       <span class="conn" id="connDot" title="Backend status"></span>
-      <button class="ibtn" id="themeBtn" title="Toggle dark / light"><i data-lucide="sun-medium"></i></button>
       <div style="position:relative">
         <button class="ibtn" id="bellBtn" title="Notifications" style="position:relative"><i data-lucide="bell"></i><span class="badge" id="bellBadge" hidden>0</span></button>
         <div class="bdrop" id="bellDrop" hidden></div>
@@ -1003,7 +1094,7 @@ body.on-ai #aiFab{display:none}
 
   <!-- ★ ‌ -->
   <div class="no-print" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:22px 0 6px;border-top:1px dashed var(--border);margin-top:20px">
-    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="mailto:somu.ss74@gmail.com" style="color:inherit">somu.ss74@gmail.com</a></b></span>
+    <span class="mut" style="font-size:11.5px">Powered by <b style="color:var(--accent)"><a href="/cdn-cgi/l/email-protection#2655494b53085555111266414b474f4a0845494b" style="color:inherit"><span class="__cf_email__" data-cfemail="93e0fcfee6bde0e0a4a7d3f4fef2faffbdf0fcfe">[email&#160;protected]</span></a></b></span>
     <span class="fnt" style="font-size:10.5px">·</span>
     <span class="fnt mono" style="font-size:10.5px">SMH v1.EM</span>
   </div>
@@ -1452,7 +1543,7 @@ body.on-ai #aiFab{display:none}
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 'use strict';
 /* ════════════════════════════════════════════════════════════════════
       —  
@@ -1531,7 +1622,7 @@ const LS_DB='smh_db_v1', LS_USER='smh_user', LS_THEME='smh_theme', LS_READ='smh_
 /* ── APP BUILD ID — GitHub update system  ID compare .
     version publish  index.html  version.json 
     buildId  .   users auto-update . */
-const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-58'};
+const APP_BUILD={version:'v1.EM',buildId:'2026-12-05-v1.EM-65'};
 
 /* ──  ── */
 const STATE={
@@ -2126,10 +2217,8 @@ function go(route,silent){const requested=route;if(!ROUTES[route]||!routeAllowed
 window.addEventListener('hashchange',()=>{const r=location.hash.replace('#/','');if(r&&r!==STATE.route)go(r);});
 
 /* ──  (/) ── */
-function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem(LS_THEME,t);
-  $('#themeBtn').innerHTML=`<i data-lucide="${t==='dark'?'sun-medium':'moon'}"></i>`;$('#sideThemeBtn').innerHTML=`<i data-lucide="${t==='dark'?'moon':'sun-medium'}"></i>`;icons();
-  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0B0F14':'#EDF1F5';}
-function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);if(STATE.route)go(STATE.route,true);}
+/* తెలుగు: ఒకే dark mode — పాత light preference ఉన్నా darkగానే తెరుస్తుంది. */
+function applyTheme(){document.documentElement.dataset.theme='dark';try{localStorage.setItem(LS_THEME,'dark')}catch(e){}document.querySelector('meta[name=theme-color]').content='#293F55';}
 
 /* ── Embedded MVRLA-AI app ── */
 /* ============================================================
@@ -4808,7 +4897,6 @@ function bindGlobal(){
   // ‌ 
   $('#sideNav').addEventListener('click',e=>{const a=e.target.closest('.nav-item');if(!a)return;if(a.classList.contains('external-app')){if(a.dataset.app==='mvrla')openMaterialApp();else if(a.dataset.app==='fluke')openFlukeHeaters();else if(a.dataset.app==='youtubePremium')openYouTubePremium();return;}go(a.dataset.route);});
   //  
-  $('#themeBtn').onclick=toggleTheme;$('#sideThemeBtn').onclick=toggleTheme;
   $('#mvrlaCloseBtn').onclick=closeMaterialApp;
   // ‌  — ‌ ‌ log-out 
   $('#sideLogout').onclick=doLogout;
@@ -5046,7 +5134,7 @@ function bindGlobal(){
 
 /* ──  ( ) ── */
 async function boot(){
-  applyTheme(localStorage.getItem(LS_THEME)||'dark');
+  applyTheme();
   bindGlobal();markConn();icons();
   const saved=localStorage.getItem(LS_USER);
   if(saved){
@@ -5369,5 +5457,5 @@ function uploadToDrive(req) {
 
 /* APPS_SCRIPT_CODE   */
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a549205a1b5647',t:'MTc5NzMzNjAwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a549205a1b5647',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
